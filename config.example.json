@@ -1,0 +1,6 @@
+{
+  "subdomain": "your-company",
+  "month": "2026-12",
+  "tickets_per_agent": 40,
+  "fields": {"Product": 111111, "Disposition": 222222, "Root cause": 333333}
+}

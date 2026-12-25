@@ -1,0 +1,9 @@
+[
+ {"key":"accuracy","label":"Accuracy of the answer","weight":35,"by":"reviewer","help":"Was the answer correct and complete?","coach":"Review the playbook for this issue type with a senior agent."},
+ {"key":"process","label":"Process followed","weight":25,"by":"reviewer","help":"Were all the steps followed and files attached?","coach":"Use the process checklist before solving the ticket."},
+ {"key":"turnaround","label":"Turnaround time","weight":20,"by":"reviewer","help":"Were the reply and the solution on time?","coach":"Send a first update early, even if the fix needs more time."},
+ {"key":"fields","label":"Ticket fields correct","weight":10,"by":"reviewer","help":"Are the fields filled, with the right disposition?","coach":"Check disposition and root cause before closing."},
+ {"key":"tone","label":"Tone","weight":4,"by":"auto","help":"Is the wording polite and clear?","coach":"Practise courteous openings and avoid blunt phrases."},
+ {"key":"grammar","label":"Grammar and spelling","weight":3,"by":"auto","help":"Is the writing correct?","coach":"Run a spelling check before sending."},
+ {"key":"escalation","label":"Escalation handling","weight":3,"by":"auto","help":"Did the agent take ownership when the customer escalated?","coach":"Apologise, take ownership and give a clear next step."}
+]

@@ -1,0 +1,56 @@
+type,phrase
+courteous,thank you
+courteous,thanks for
+courteous,please
+courteous,happy to help
+courteous,hope this helps
+courteous,let me know
+courteous,appreciate your
+ownership,sorry
+ownership,apologise
+ownership,apologize
+ownership,i understand
+ownership,i will
+ownership,we will
+ownership,i have raised
+blunt,as i already said
+blunt,as mentioned before
+blunt,not our problem
+blunt,not my problem
+blunt,you should have
+blunt,read the document
+blunt,you did not
+blunt,obviously
+blunt,nothing we can do
+escalation,escalate
+escalation,your manager
+escalation,unacceptable
+escalation,not acceptable
+escalation,frustrated
+escalation,third time
+escalation,still waiting
+escalation,no response
+escalation,very disappointed
+escalation,cancel our contract
+appreciation,great support
+appreciation,thanks a lot
+appreciation,excellent
+appreciation,really helpful
+appreciation,quick help
+appreciation,great job
+known_word,kwh
+known_word,tariff
+known_word,tariffs
+known_word,backfill
+known_word,onboarding
+known_word,login
+known_word,pdf
+known_word,csv
+known_word,api
+known_word,zip
+known_word,reprocessed
+known_word,reprocess
+known_word,meter
+known_word,surcharge
+known_word,apologise
+known_word,organise

@@ -1,0 +1,19 @@
+{
+ "tickets_per_week": {
+  "Missing bill": 5,
+  "History gap": 2,
+  "Utility login failure": 1,
+  "Account missing": 1,
+  "Extraction template defect": 4,
+  "Extraction template modification": 1,
+  "Data quality history": 1,
+  "Tariff correction": 3,
+  "Tariff addition": 1,
+  "Zip code addition": 1,
+  "Net metering change": 1,
+  "No disposition": 1
+ },
+ "other_categories": 1,
+ "target_score": 85,
+ "agents_can_see": "all"
+}

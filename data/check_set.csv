@@ -1,0 +1,25 @@
+check,expected,text
+tone,1,Thank you for your patience. The file is ready.
+tone,1,Happy to help. The account is active now.
+tone,0.5,Done. File is loaded.
+tone,0.5,The rate is updated in the system.
+tone,0,"You did not send the full list, so this is delayed."
+tone,0,"This is not our problem, contact the utility."
+tone,0,Please stop sending the same question every day.
+tone,0,I have told you this twice. Wait for the update.
+grammar,1,The correction is complete. Please check the new file.
+grammar,1,We have added the missing bills for June.
+grammar,0.5,The new tarrif is live. Please check.
+grammar,0.5,Your account is is active now.
+grammar,0,"hi, we recieved the file. it has has errors."
+grammar,0,teh bill are lodaed now. plese check
+grammar,0.5,The bills was loaded yesterday.
+grammar,0.5,He have confirmed the change.
+escalation,yes,I want to escalate this today.
+escalation,yes,There has been no response for five days.
+escalation,yes,This is terrible service and a horrible experience.
+escalation,yes,If this is not fixed we will move to another vendor.
+escalation,no,Can you please check the May bill?
+escalation,no,The usage value looks wrong for one meter.
+escalation,no,There is an error in the total amount.
+escalation,no,"Thanks, the file is correct now."
