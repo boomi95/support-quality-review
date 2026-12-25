@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Author** | Boominathan R M |
-| **Version** | 2.3, portfolio edition |
+| **Version** | 3.0, portfolio edition |
 | **Status** | Original tool went live. This document and repository are a rebuild |
 | **Author's role in the original** | Scorecard and rubrics, ticket selection rules, design inputs, Zendesk API access and webhooks. Colleagues wrote the code |
 | **Related files** | `README.md`, `quality-review.html`, `autoscore.py`, `fetch_zendesk.py` |
@@ -95,7 +95,7 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 | FR-13 | Skip a selected ticket | A reason is required, the skip appears in a report and another ticket is picked if available | Should | Demo |
 | FR-14 | Target score | The admin sets it. Scores below it are highlighted | Should | Demo |
 | FR-15 | Show customer sentiment | Each ticket is marked positive, neutral or negative. It does not affect the score | Could | Demo |
-| FR-16 | Show the reason for each automatic score | A reason is visible beside every score | Should | Demo |
+| FR-16 | Show the reason and the points for each score | Every automatic score has a reason, and every criterion shows its points, for example 17.5 of 35 | Should | Demo |
 | FR-17 | Allow the reviewer to change an automatic score | The screen marks it as changed | Must | Demo |
 | FR-18 | Role-based access | Agents can view, only the team lead can change scores, admin manages settings | Must | Demo |
 | FR-19 | Send a month's scores to agents | Scores reach each agent's inbox and are then locked | Must | Demo |
@@ -125,7 +125,16 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 
 ![Solution architecture: Python reads solved tickets from Zendesk, random tickets are picked every week, language is scored automatically, the team lead scores the rest, and agents can dispute a score](images/solution-architecture.png)
 
-The diagram shows the solution flow. The automatic weekly draw, inbox and disputes were added in this rebuild. The original also used Zendesk webhooks, while the demo downloads tickets on request. The wording list is a CSV file here instead of a Word document, and reviews are stored in the browser.
+| Step | What happens | Who or what decides |
+|---|---|---|
+| 1. Read tickets | Python reads solved tickets, comments and fields through the Zendesk API | System |
+| 2. Pick tickets | A fixed random draw for each team, week and category | Rule, using the lead's numbers |
+| 3. Score automatically | Tone, grammar and escalation get 0, 0.5 or 1, with a reason | Automatic check |
+| 4. Lead scores the rest | Accuracy, process, turnaround time and fields | Team lead |
+| 5. Share and coach | Scores go to the agent's inbox, monthly view, Excel and coaching | System |
+| If an agent disagrees | The dispute goes back to step 4 with a reason | Team lead |
+
+Parts marked "Added in rebuild" in the diagram, the weekly draw, lead's settings, inbox and disputes, are not confirmed as part of the original. The original also used Zendesk webhooks, while the demo downloads tickets on request. The wording list is a CSV file here instead of a Word document, and reviews are stored in the browser.
 
 ### 7.2 Scorecard
 

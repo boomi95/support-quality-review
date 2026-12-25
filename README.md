@@ -12,7 +12,15 @@ Semi-automated quality scoring for support tickets. Python and the Zendesk API h
 | **Output** | Monthly scores by agent, team and department, coaching areas, Excel download |
 | **Full specification** | [Business Requirements Document](docs/BRD.md) |
 
-**Try it:** download `quality-review.html` and open it in a browser. No setup is needed. Use **View as** to switch between team lead, agent and admin.
+## The demo
+
+![Demo: the ticket list, the conversation, and a scorecard that separates the lead's scores from the automatic ones](docs/images/demo.png)
+
+**Try it:** download `quality-review.html` and open it in a browser. No setup is needed.
+
+1. The first ticket, **Bill missing again**, is open. Tone, grammar and escalation are already scored, with a reason for each.
+2. Score the four items under **You score these**. The points and the final score update as you click.
+3. Use **View as** to switch to an agent or the admin.
 
 ## Features
 
@@ -34,6 +42,8 @@ The automatic weekly selection, roles, inbox, disputes, skips, target and adjust
 ## Architecture
 
 ![Solution architecture](docs/images/solution-architecture.png)
+
+Blue is an automatic check, orange is a person's decision and green is a fixed rule. The dashed red line is the dispute path. Parts marked "Added in rebuild" were not confirmed in the original.
 
 In this repository the wording list is a CSV file, and reviews are stored in the browser instead of a database.
 
