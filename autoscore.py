@@ -2,7 +2,8 @@
 
 Two open-source packages do the general work (VADER for sentiment, pyspellchecker
 for spelling). data/phrases.csv adds the wording that matters to a support team.
-Every check returns a score of 0, 0.5 or 1 and the reason for it.
+Every check returns a score of 0, 0.5 or 1 and the reason for it, and marks()
+returns the exact words behind it so that the review page can highlight them.
 """
 import csv
 import re
@@ -24,9 +25,14 @@ _spelling = SpellChecker()
 _spelling.word_frequency.load_words(PHRASES["known_word"])
 
 
+def places(kind, text):
+    """Every phrase of this kind in the text, as (phrase, start, end)."""
+    text = text.replace("’", "'")
+    return [(p, *m.span()) for p in PHRASES[kind] for m in re.finditer(rf"\b{re.escape(p)}", text, re.I)]
+
+
 def found(kind, text):
-    text = text.lower().replace("’", "'")
-    return [p for p in PHRASES[kind] if re.search(rf"\b{re.escape(p)}", text)]
+    return [p for p, _, _ in places(kind, text)]
 
 
 def sentiment(text):
@@ -42,17 +48,27 @@ def tone(agent_text):
     return 0.5, "No courteous wording found"
 
 
-def grammar(agent_text):
+def grammar_problems(text):
+    """Each problem as (message, places in the text)."""
     problems = []
-    for sentence in re.split(r"(?<=[.!?])\s+|\n+", agent_text.strip()):
-        if sentence and sentence[0].islower():
-            problems.append(f'"{sentence.split()[0].strip(',.')}" needs a capital letter')
-    problems += [f'"{w}" is repeated' for w in re.findall(r"\b(\w+) \1\b", agent_text, re.I)]
-    if re.search(r"\bi\b", agent_text):
-        problems.append('"i" needs a capital letter')
+    for start in [0] + [m.end() for m in re.finditer(r"(?<=[.!?])\s+|\n+", text)]:
+        first = re.compile(r"\S+").match(text, start)
+        if first and first[0][0].islower():
+            word = first[0].strip(",.")
+            problems.append((f'"{word}" needs a capital letter', [(start, start + len(word))]))
+    problems += [(f'"{m[1]}" is repeated', [m.span()]) for m in re.finditer(r"\b(\w+) \1\b", text, re.I)]
+    small_i = [m.span() for m in re.finditer(r"\bi\b", text)]
+    if small_i:
+        problems.append(('"i" needs a capital letter', small_i))
     # Skip names, codes and numbers: only check words written in lower case.
-    words = re.findall(r"(?<![\w'@./-])[a-z]{3,}(?![\w'@/-])", agent_text)
-    problems += [f'Spelling: "{w}"' for w in sorted(_spelling.unknown(words))]
+    words = {}
+    for m in re.finditer(r"(?<![\w'@./-])[a-z]{3,}(?![\w'@/-])", text):
+        words.setdefault(m[0], []).append(m.span())
+    return problems + [(f'Spelling: "{w}"', words[w]) for w in sorted(_spelling.unknown(words))]
+
+
+def grammar(agent_text):
+    problems = [message for message, _ in grammar_problems(agent_text.strip())]
     score = 1 if not problems else 0.5 if len(problems) <= 2 else 0
     return score, "; ".join(problems[:4]) or "No problems found"
 
@@ -80,6 +96,39 @@ def escalation(comments):
     return None, "No escalation, so this is not counted"
 
 
+def marks(comments):
+    """For each comment, the words behind the scores as [start, end, kind, note].
+
+    kind is "good", "bad" or "alert" (the customer escalated). Marks never overlap:
+    a problem comes first, then escalation, then polite wording.
+    """
+    blunt_ticket = any(found("blunt", c["text"]) for c in comments if c["from"] == "agent")
+    escalated = False  # waiting for the agent's first reply to an escalation
+    checked = False  # only the first escalation is scored
+    result = []
+    for c in comments:
+        text, spans = c["text"], []
+        if c["from"] == "customer":
+            if not checked and is_escalation(text):
+                spans += [(s, e, "alert", "Escalation: customer escalated") for _, s, e in places("escalation", text)]
+                escalated = checked = True
+        else:
+            spans += [(s, e, "bad", f"Grammar: {message}") for message, at in grammar_problems(text) for s, e in at]
+            spans += [(s, e, "bad", "Tone: blunt wording") for _, s, e in places("blunt", text)]
+            if escalated:
+                spans += [(s, e, "good", "Escalation: agent took ownership") for _, s, e in places("ownership", text)]
+                escalated = False
+            if not blunt_ticket:
+                spans += [(s, e, "good", "Tone: polite wording") for kind in ("courteous", "ownership")
+                          for _, s, e in places(kind, text)]
+        kept = []
+        for span in spans:
+            if all(span[1] <= k[0] or span[0] >= k[1] for k in kept):
+                kept.append(span)
+        result.append([list(k) for k in sorted(kept)])
+    return result
+
+
 def score_ticket(ticket):
     agent_text = "\n".join(c["text"] for c in ticket["comments"] if c["from"] == "agent")
     customer_text = "\n".join(c["text"] for c in ticket["comments"] if c["from"] == "customer")
@@ -89,5 +138,6 @@ def score_ticket(ticket):
         result[name] = {"score": score, "reason": reason}
     mood = sentiment(customer_text)
     result["sentiment"] = "Positive" if mood >= 0.05 else "Negative" if mood <= -0.05 else "Neutral"
+    result["marks"] = marks(ticket["comments"])
     result["appreciation"] = bool(found("appreciation", customer_text))
     return result

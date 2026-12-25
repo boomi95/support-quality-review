@@ -31,6 +31,13 @@ class AutoScore(unittest.TestCase):
         self.assertEqual(a.escalation(talk(angry, ("agent", "Check next week.")))[0], 0)
         self.assertEqual(a.escalation(talk(angry))[0], 0)
 
+    def test_marks_show_the_exact_words(self):
+        comments = talk(("customer", "Hi 🙂 This is unacceptable."), ("agent", "i will fix teh bill. Sorry for the wait."))
+        words = [[c["text"][s:e] for s, e, _, _ in m] for c, m in zip(comments, a.marks(comments))]
+        self.assertEqual(words, [["unacceptable"], ["i", "teh", "Sorry"]])
+        blunt = talk(("agent", "Thank you, but you should have checked."))
+        self.assertEqual([m[2:] for m in a.marks(blunt)[0]], [["bad", "Tone: blunt wording"]])
+
     def test_sentiment(self):
         good = a.score_ticket({"comments": talk(("customer", "Great support, thank you!"))})
         bad = a.score_ticket({"comments": talk(("customer", "This is terrible and frustrating."))})

@@ -15,5 +15,15 @@
  },
  "other_categories": 1,
  "target_score": 85,
- "agents_can_see": "all"
+ "agents_can_see": "all",
+ "security_check": {
+  "label": "Security and privacy",
+  "help": "Did the agent keep customer details safe? The lead decides.",
+  "reasons": [
+   "Shared another customer's details",
+   "Shared a password or token",
+   "Did not confirm who was asking"
+  ],
+  "coach": "Check the customer name and account on every file and reply before sending."
+ }
 }

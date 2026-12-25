@@ -7,7 +7,7 @@ Semi-automated quality scoring for support tickets. Python and the Zendesk API h
 | | |
 |---|---|
 | **Problem** | Team leads scored 10 to 15 tickets a month by hand. One team of 10 used a paid tool |
-| **Approach** | Automatic scores for tone, grammar and escalation, reviewer scores for the rest, one weighted scorecard |
+| **Approach** | Automatic scores for tone, grammar and escalation, reviewer scores for the rest, one weighted scorecard and a must-pass security check |
 | **Result in the original** | Went live, saved about $12,000 a year in licences, extended to 100+ support agents |
 | **Output** | Monthly scores by agent, team and department, coaching areas, Excel download |
 | **Full specification** | [Business Requirements Document](docs/BRD.md) |
@@ -18,14 +18,17 @@ Semi-automated quality scoring for support tickets. Python and the Zendesk API h
 
 **Try it:** download `quality-review.html` and open it in a browser. No setup is needed.
 
-1. The first ticket, **Bill missing again**, is open. Tone, grammar and escalation are already scored, with a reason for each.
-2. Score the four items under **You score these**. The points and the final score update as you click.
-3. Use **View as** to switch to an agent or the admin.
+1. The first ticket, **Bill missing again**, is open. Tone, grammar and escalation are already scored, and the words behind the scores are highlighted in the conversation.
+2. Choose **Pass** in the security check, then score the four items under **You score these**. A low score asks for a reason.
+3. Open **Two bills for one month**. The agent sent another customer's bill. Choose **Fail** in the security check to see the ticket become 0.
+4. Use **View as** to switch to an agent or the admin.
 
 ## Features
 
 - Weekly random selection, with a number for each ticket category
-- Automatic tone, grammar and escalation scores, each with a reason
+- Automatic tone, grammar and escalation scores, each with a reason and the exact words highlighted
+- Must-pass security check: a fail makes the whole ticket 0, whatever the other scores are
+- A reason from a short list for every low score, used in coaching and reports
 - Weights that a team lead can change, without altering past reviews
 - Monthly release of scores to an agent inbox, then a lock
 - Disputes, with the old score, the decision and the reply kept
@@ -33,7 +36,7 @@ Semi-automated quality scoring for support tickets. Python and the Zendesk API h
 - Date, month and year filters, coaching view and five Excel reports
 - Skip with a reason, a target score and customer sentiment
 
-The automatic weekly selection, roles, inbox, disputes, skips, target and adjustable weights were added in this rebuild.
+The automatic weekly selection, roles, inbox, disputes, skips, target and adjustable weights were added in this rebuild, and so were the word highlights and the list of reasons. The original scorecard had a security field that marked the whole ticket 0 or low.
 
 ## The problem in one picture
 
@@ -53,10 +56,11 @@ In this repository the wording list is a CSV file, and reviews are stored in the
 |---|---|---|
 | Automate only language and escalation checks | Score everything automatically | Accuracy needs product knowledge, and a wrong score affects a person |
 | Show a reason for every automatic score | Show the number only | The reviewer can check it quickly and the agent can learn from it |
+| Security check as a gate, without a weight | One more weighted item | With a weight, a ticket that leaked customer details could still score 90% |
 | Rules and small packages | A large language model | Free, repeatable, and ticket text stays on the machine. The trade-off is missing subtle rudeness |
 | Three-step scale: 0, 0.5, 1 | 1 to 10 | Fewer steps make two reviewers more likely to agree |
 | Leave out criteria that do not apply | Give full marks | A ticket without an escalation should not raise the score |
-| Fixed random draw for each week and category | Lead picks tickets | Avoids selection bias. A skip needs a reason and appears in a report |
+| Fixed random draw for each week and category | Lead picks tickets | Avoids selection bias. The lead can still skip a ticket with a reason, and the skip appears in a report |
 | Store the weights with each review | Recalculate with new weights | A past score never changes without a dispute |
 | Lock scores after release | Allow edits | Every later change has a reason and a record |
 
@@ -97,10 +101,10 @@ The generated page then contains real ticket text, so do not publish it. The dow
 | File | Purpose |
 |---|---|
 | `fetch_zendesk.py` | Downloads a random pool of solved tickets per agent for one month |
-| `autoscore.py` | Scores tone, grammar and escalation, with reasons |
+| `autoscore.py` | Scores tone, grammar and escalation, with reasons and the words to highlight |
 | `build_review.py`, `template.html` | Build the review page |
-| `data/scorecard.json` | Criteria, weights and coaching tips |
-| `data/settings.json` | Default weekly tickets and agent access |
+| `data/scorecard.json` | Criteria, weights, reasons for low scores and coaching tips |
+| `data/settings.json` | Default weekly tickets, agent access and the security check |
 | `data/phrases.csv` | The team's wording list |
 | `check_autoscore.py`, `test_tool.py` | Accuracy check and unit tests |
 
@@ -110,4 +114,4 @@ The roles in the demo only switch the view. There is no sign-in, so do not use i
 
 1. Add sign-in, a shared database and roles enforced on the server
 2. Calculate turnaround time from ticket timestamps
-3. Test a language model for tone and accuracy suggestions against reviewer scores
+3. Warn the lead when a reply contains an account number or password. The lead still decides

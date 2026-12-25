@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Author** | Boominathan R M |
-| **Version** | 3.0, portfolio edition |
+| **Version** | 3.1, portfolio edition |
 | **Status** | Original tool went live. This document and repository are a rebuild |
 | **Author's role in the original** | Scorecard and rubrics, ticket selection rules, design inputs, Zendesk API access and webhooks. Colleagues wrote the code |
 | **Related files** | `README.md`, `quality-review.html`, `autoscore.py`, `fetch_zendesk.py` |
@@ -18,7 +18,7 @@ This document was written for a portfolio. It is not a former employer's documen
 
 Support quality was measured by team leads who read a random sample of 10 to 15 solved tickets a month and scored them by hand in a spreadsheet. Learning and Development (L&D) collected the reports from every team at month end and published them to leadership. One team of 10 used a paid quality tool instead, which cost about $12,000 a year.
 
-The solution reads solved tickets and their comments from Zendesk through its API. It scores tone, grammar and escalation handling automatically and leaves the judgement-based criteria, such as accuracy of the answer, to the reviewer. Weighted scores are tracked by agent, team and department, month on month, and can be downloaded to Excel. This edition adds weekly random selection, role-based access, an agent inbox and disputes.
+The solution reads solved tickets and their comments from Zendesk through its API. It scores tone, grammar and escalation handling automatically and leaves the judgement-based criteria, such as accuracy of the answer, to the reviewer. A security lapse, such as sharing another customer's details, brings the whole ticket down. Weighted scores are tracked by agent, team and department, month on month, and can be downloaded to Excel. This edition adds weekly random selection, role-based access, an agent inbox and disputes.
 
 **Outcome of the original:** the tool went live, replaced the paid licences of the first team (about $12,000 a year) and was then extended to the wider customer support organisation of more than 100 agents. No figures for reviewer time or change in quality scores are available, so none are claimed.
 
@@ -75,6 +75,7 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 | US-7 | Team lead | set how many tickets are picked from each category every week | the sample covers the issues that matter |
 | US-8 | Agent | receive my scores in an inbox and dispute one | I can correct a mistake with a reason |
 | US-9 | Admin (L&D) | control who sees what | scores stay with the right people |
+| US-10 | L&D | fail a whole ticket when customer details are not kept safe | a serious lapse is never hidden by good marks elsewhere |
 
 ## 5. Functional requirements
 
@@ -91,7 +92,7 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 | FR-9 | Track scores month on month by agent, team and department | All three levels appear in one view | Must | Live |
 | FR-10 | Download the result to Excel | The file opens with scores and comments | Must | Live |
 | FR-11 | Show strong and weak areas for coaching | Each reviewed agent has a strongest area | Should | Live |
-| FR-12 | Pick random tickets every week, by category | The lead sets a number for each category, for example 5 missing bills and 2 history gaps. The draw cannot be repeated to get easier tickets | Must | Selection rules: Live. Automatic weekly draw: Demo |
+| FR-12 | Pick random tickets every week, by category | The lead sets a number for each category, for example 5 missing bills and 2 history gaps. Refreshing the page does not change the tickets | Must | Selection rules: Live. Automatic weekly draw: Demo |
 | FR-13 | Skip a selected ticket | A reason is required, the skip appears in a report and another ticket is picked if available | Should | Demo |
 | FR-14 | Target score | The admin sets it. Scores below it are highlighted | Should | Demo |
 | FR-15 | Show customer sentiment | Each ticket is marked positive, neutral or negative. It does not affect the score | Could | Demo |
@@ -107,6 +108,9 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 | FR-25 | Neutral decision on repeat disputes | An agent can reopen a declined dispute once, and L&D decides | Should | Proposed |
 | FR-26 | AI review of open questions | A language model answers yes or no with a reason, and summarises the ticket. The lead confirms | Could | Proposed |
 | FR-27 | Calibration sessions | Two leads score the same ticket and see the difference | Should | Proposed |
+| FR-28 | Security check | The lead marks pass or fail. A fail brings down the whole ticket, whatever the other scores are | Must | Security field that marks the ticket 0 or low: Live. Exact rule, always 0: Demo |
+| FR-29 | Highlight the words behind an automatic score | Polite, problem and escalation wording is coloured in the conversation | Should | Demo |
+| FR-30 | Ask for a reason for a low score | A lead's score below 1 needs a reason from a short list. The most common reason appears in coaching | Should | Demo |
 
 ## 6. Non-functional requirements
 
@@ -128,9 +132,9 @@ The solution reads solved tickets and their comments from Zendesk through its AP
 | Step | What happens | Who or what decides |
 |---|---|---|
 | 1. Read tickets | Python reads solved tickets, comments and fields through the Zendesk API | System |
-| 2. Pick tickets | A fixed random draw for each team, week and category | Rule, using the lead's numbers |
-| 3. Score automatically | Tone, grammar and escalation get 0, 0.5 or 1, with a reason | Automatic check |
-| 4. Lead scores the rest | Accuracy, process, turnaround time and fields | Team lead |
+| 2. Pick tickets | A random draw for each team, week and category. The lead can skip a ticket with a reason | Rule, using the lead's numbers |
+| 3. Score automatically | Tone, grammar and escalation get 0, 0.5 or 1, with a reason and the words highlighted | Automatic check |
+| 4. Lead scores the rest | Security check, then accuracy, process, turnaround time and fields | Team lead |
 | 5. Share and coach | Scores go to the agent's inbox, monthly view, Excel and coaching | System |
 | If an agent disagrees | The dispute goes back to step 4 with a reason | Team lead |
 
@@ -150,14 +154,18 @@ The original gave most of the weight to accuracy, process and turnaround time, a
 | Grammar and spelling | 3% | Automatic | Is the writing correct? |
 | Escalation handling | 3% | Automatic | Did the agent take ownership when the customer escalated? |
 
+**Security and privacy** is a separate pass or fail check with no weight. Examples of a fail are sharing another customer's details, sharing a password or token, and not confirming who was asking. The examples are written for this demo.
+
 ### 7.3 Scoring logic
 
 Each criterion gets 0, 0.5 or 1.
 
 ```
-final score = 100 x sum(score x weight) / sum(weight of criteria that apply)
+if security check = fail:  final score = 0
+otherwise:                 final score = 100 x sum(score x weight) / sum(weight of criteria that apply)
 ```
 
+- The other criteria are still scored after a security fail, so that coaching covers them too.
 - With a 10% weight, a score of 1 adds 10 points and a score of 0.5 adds 5.
 - Escalation handling is left out when the customer did not escalate, so an agent neither gains nor loses from it.
 - A team score is the average of its reviewed tickets, not the average of its agents' scores.
@@ -175,7 +183,9 @@ final score = 100 x sum(score x weight) / sum(weight of criteria that apply)
 | Field | Example |
 |---|---|
 | Ticket, team, agent, month | 5004, Data Continuity, Vikram, Dec 2026 |
+| Security check | Pass, or fail with a reason |
 | Score for each criterion | 0, 0.5, 1 or not counted |
+| Reason for each low score | Late first reply |
 | Weights at the time of scoring | 35, 25, 20, 10, 4, 3, 3 |
 | Final score | 37.5% |
 | Reviewer comment | Send a first update on the same day |
@@ -192,11 +202,11 @@ final score = 100 x sum(score x weight) / sum(weight of criteria that apply)
 
 | Step | Owner | Rule |
 |---|---|---|
-| 1. Selected | Tool | Random within each team, week and category |
-| 2. Scored | Team lead | Every criterion needs a score |
+| 1. Selected | Tool | Random within each team, week and category. The lead can skip one with a reason |
+| 2. Scored | Team lead | The security check and every criterion must be filled, with a reason for each low score |
 | 3. Sent | Team lead | One month at a time. Scores are locked |
-| 4. Read or disputed | Agent | A dispute needs a reason and names one criterion |
-| 5. Decided | Team lead | Accept with a new score, or decline with a reply |
+| 4. Read or disputed | Agent | A dispute needs a reason and names one criterion or the security check |
+| 5. Decided | Team lead | Accept with a new score, or decline with a reply. An accepted security dispute becomes a pass |
 
 ## 8. Failure handling
 
@@ -204,6 +214,7 @@ final score = 100 x sum(score x weight) / sum(weight of criteria that apply)
 |---|---|---|
 | Zendesk limits the number of requests | Wait for the time Zendesk gives, then retry up to three times | Demo |
 | An automatic score is wrong | The reviewer reads the reason and changes the score | Demo |
+| A lead fails the security check by mistake | The agent disputes it. If accepted, the original points count again | Demo |
 | A technical word is flagged as a spelling mistake | Add it to the wording list | Demo |
 | A category has fewer tickets than the weekly number | Take all of them | Demo |
 | A lead sends a month before all tickets are scored | Show how many are left and ask to confirm | Demo |
@@ -216,12 +227,12 @@ All data is synthetic. These results describe the demo, not the original tool.
 
 | Test | Result |
 |---|---|
-| Unit tests: scoring, weights, download and sampling | 6 of 6 passed |
+| Unit tests: scoring, weights, highlighted words, download and sampling | 7 of 7 passed |
 | Tone check against hand labels | 6 of 8 correct |
 | Grammar check against hand labels | 6 of 8 correct |
 | Escalation detection against hand labels | 7 of 8 correct |
-| Browser test: score, save, skip, send, dispute, roles, weights, date filter, Excel | Passed |
-| Final scores in the Excel report, calculated again separately | 243 of 243 matched |
+| Browser test: score, low-score reasons, security fail, save, skip, send, dispute, roles, weights, date filter, Excel | Passed |
+| Final scores in the Excel report, calculated again separately | 244 of 244 matched |
 | Zendesk download | Passed against a simulated server. Not tested on a live account |
 
 The five errors show the limits of rule-based checks. Rudeness without a listed phrase, such as "I have told you this twice", is missed, and so are verb errors such as "He have confirmed". This is why the automatic criteria carry only 10% of the score and a team lead can change them.
@@ -244,6 +255,7 @@ The five errors show the limits of rule-based checks. Rudeness without a listed 
 | Automatic language checks are unfair to non-native writers | High | Low weight, visible reason, reviewer can change it |
 | Reviewers score differently | Medium | Calibration and clear definitions |
 | A small sample is treated as proof | Medium | Show the number of tickets beside every score |
+| The security check depends on the lead noticing the lapse | High | Clear examples in the scorecard. An automatic warning for account numbers and passwords *(proposed)* |
 | Ticket text contains customer data | High | Local scoring, limited access, a retention rule |
 
 ### 11.1 Comparison with commercial quality tools
@@ -254,7 +266,7 @@ The feature list was checked against the public API documentation of a leading q
 |---|---|---|
 | Workloads | Goal per reviewer, progress, skipped tickets with a reason | Weekly number per category, progress, skip with a reason |
 | Disputes | Previous and new score, comments, a separate arbitrator, reopening | Previous and new score, reason and reply. Arbitrator and reopening are proposed |
-| Scorecard | Sections, weights, target score | Weights and target score |
+| Scorecard | Sections, weights, target score, must-pass items, reasons | Weights, target score, a must-pass check and reasons for low scores |
 | Calibration | Several reviewers compared with an expert | Proposed |
 | AI analysis | Yes or no criteria with feedback, sentiment, summary, topics | Rule-based checks with reasons, sentiment. The rest is proposed |
 
@@ -268,5 +280,5 @@ The feature list was checked against the public API documentation of a leading q
 **Open questions**
 
 1. Should turnaround time be scored automatically from ticket timestamps?
-2. Should a language model suggest an accuracy score, with the reviewer deciding?
+2. Should a small security lapse give a low score instead of 0?
 3. How long should reviews and comments be kept?
